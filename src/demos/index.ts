@@ -1,13 +1,17 @@
 /**
  * Demo registry — order defines the 1-9,0 keybindings and gallery order.
- * `cube` is the shell fixture from Phase 1; it stays last.
+ * Follows the spec's demo numbering; `cube` (Phase 1 shell fixture) stays last.
  */
 import type { Demo } from '../core/contract';
+import { pathTracerDemo } from './path-tracer';
+import { particlesDemo } from './particles';
 import { fluidDemo } from './fluid';
 import { reactionDiffusionDemo } from './reaction-diffusion';
 import { cubeDemo } from './cube';
 
 export const registry: readonly Demo[] = [
+  pathTracerDemo,
+  particlesDemo,
   fluidDemo,
   reactionDiffusionDemo,
   cubeDemo,
