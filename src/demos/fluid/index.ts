@@ -72,6 +72,17 @@ function hsv(h: number, s: number, v: number): [number, number, number] {
   return [f(5), f(3), f(1)];
 }
 
+/** audio band choices for the rewirable mappings (audio panel + params) */
+const BAND_OPTIONS = [
+  { value: 'off', label: 'off' },
+  { value: 'bass', label: 'bass' },
+  { value: 'lowMid', label: 'low mid' },
+  { value: 'mid', label: 'mid' },
+  { value: 'treble', label: 'treble' },
+  { value: 'level', label: 'level' },
+  { value: 'beat', label: 'beat' },
+] as const;
+
 type Mode = '2d' | '3d';
 
 export class FluidDemo implements Demo {
@@ -80,7 +91,7 @@ export class FluidDemo implements Demo {
   readonly blurb = 'GPU stable fluids — stir ink, carve swirls, pour it over a metal slab.';
   readonly tags = ['simulation', 'gpu', 'navier-stokes'] as const;
   readonly requires = ['webgl2', 'float-render'] as const;
-  readonly audioReactive = false;
+  readonly audioReactive = true;
   readonly accent = ACCENT;
   readonly renderScale = { low: 0.85, medium: 1, high: 1, ultra: 1 } as const;
   readonly help = {
@@ -139,6 +150,20 @@ export class FluidDemo implements Demo {
       { kind: 'slider', key: 'slabHeight', label: 'slab height', min: 0, max: 1, step: 0.01, default: 0.4 },
       { kind: 'slider', key: 'bloom', label: 'bloom', min: 0, max: 2, step: 0.05, default: 0.8 },
       { kind: 'slider', key: 'exposure', label: 'exposure', min: 0.2, max: 2, step: 0.05, default: 1 },
+      {
+        kind: 'select',
+        key: 'mapEmitter',
+        label: 'audio → emitter',
+        options: BAND_OPTIONS,
+        default: 'bass',
+      },
+      {
+        kind: 'select',
+        key: 'mapBurst',
+        label: 'audio → burst',
+        options: BAND_OPTIONS,
+        default: 'beat',
+      },
     ],
     presets: [
       { name: 'default', values: {} },
@@ -453,13 +478,39 @@ export class FluidDemo implements Demo {
 
   /* -------------------------------- frame -------------------------------- */
 
+  private lastBurstBand = 0;
+
+  private bandValue(sel: string): number {
+    const a = this.ctx.audio;
+    switch (sel) {
+      case 'bass': return a.bass;
+      case 'lowMid': return a.lowMid;
+      case 'mid': return a.mid;
+      case 'treble': return a.treble;
+      case 'level': return a.level;
+      case 'beat': return a.beat ? 1 : 0;
+      default: return 0;
+    }
+  }
+
   update(dt: number, elapsed: number, _frame: number): void {
     this.elapsed = elapsed;
     const p = this.ctx.params;
     const sim = this.sim;
 
     const splats: SplatOp[] = [];
-    if (Boolean(p['emitter'])) splats.push(this.emitterSplat(elapsed, Number(p['emitterRate'] ?? 1)));
+    if (Boolean(p['emitter'])) {
+      // audio: the selected band pulses the emitter rate
+      const band = this.bandValue(String(p['mapEmitter'] ?? 'bass'));
+      splats.push(this.emitterSplat(elapsed, Number(p['emitterRate'] ?? 1) * (1 + 2.5 * band)));
+    }
+    // audio: burst splat on a rising edge of the selected band (beat by default)
+    const burstSel = String(p['mapBurst'] ?? 'beat');
+    const bv = this.bandValue(burstSel);
+    if (burstSel !== 'off' && bv > 0.55 && this.lastBurstBand <= 0.55) {
+      splats.push(this.emitterSplat(elapsed * 1.31 + 4.7, Number(p['emitterRate'] ?? 1) * 3));
+    }
+    this.lastBurstBand = bv;
     if (this.pointerQueue.length > POINTER_QUEUE_CAP) {
       this.pointerQueue.splice(0, this.pointerQueue.length - POINTER_QUEUE_CAP);
     }

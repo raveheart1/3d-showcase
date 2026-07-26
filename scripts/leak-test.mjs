@@ -6,7 +6,7 @@
  * demo, and asserts:
  *   - renderer.info.memory.geometries / .textures return to baseline ±0
  *   - performance.memory.usedJSHeapSize grows <= 15% over the run
- *   - smoke: #/cube renders non-black pixels with zero console errors
+ *   - smoke: the first registered demo renders non-black pixels with zero console errors
  *
  * Run: npm run test:leak --cache ./.npm-cache
  */
@@ -136,8 +136,9 @@ try {
 
   /* ------------------------------- smoke --------------------------------- */
 
-  console.log('[smoke] #/cube renders');
-  await gotoHash('#/cube', 'cube');
+  const smokeId = demoIds[0];
+  console.log(`[smoke] #/${smokeId} renders`);
+  await gotoHash(`#/${smokeId}`, smokeId);
   await page.waitForTimeout(2000);
   const sample = await page.evaluate(() => window.__showcase.sampleCanvas());
   const fps = await page.evaluate(() => window.__showcase.fps());

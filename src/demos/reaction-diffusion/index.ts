@@ -57,6 +57,17 @@ const MORPH_SECONDS = 1.0;
 const MAX_STEPS_PER_FRAME = 64;
 const MAX_SPLATS_PER_FRAME = 48;
 
+/** audio band choices for the rewirable mappings (audio panel + params) */
+const BAND_OPTIONS = [
+  { value: 'off', label: 'off' },
+  { value: 'bass', label: 'bass' },
+  { value: 'lowMid', label: 'low mid' },
+  { value: 'mid', label: 'mid' },
+  { value: 'treble', label: 'treble' },
+  { value: 'level', label: 'level' },
+  { value: 'beat', label: 'beat' },
+] as const;
+
 type GeometryKind = 'torus' | 'plane' | 'sphere';
 
 /** one morphing scalar: eases current -> target over MORPH_SECONDS */
@@ -202,7 +213,7 @@ export class ReactionDiffusionDemo implements Demo {
   readonly blurb = 'Gray–Scott morphologies grown on the GPU, wrapped onto a seamless torus.';
   readonly tags = ['reaction-diffusion', 'gray-scott', 'gpu-sim', 'procedural'] as const;
   readonly requires = ['webgl2', 'float-render'] as const;
-  readonly audioReactive = false;
+  readonly audioReactive = true;
   readonly accent = ACCENT;
   readonly renderScale = { low: 0.75, medium: 1, high: 1, ultra: 1 } as const;
   readonly help = {
@@ -245,6 +256,20 @@ export class ReactionDiffusionDemo implements Demo {
       { kind: 'slider', key: 'brush', label: 'brush', min: 0.004, max: 0.08, step: 0.002, default: 0.022 },
       { kind: 'toggle', key: 'spin', label: 'spin', default: true },
       { kind: 'slider', key: 'bloom', label: 'bloom', min: 0, max: 2, step: 0.05, default: 0.55 },
+      {
+        kind: 'select',
+        key: 'mapDisplace',
+        label: 'audio → displace',
+        options: BAND_OPTIONS,
+        default: 'bass',
+      },
+      {
+        kind: 'select',
+        key: 'mapPulse',
+        label: 'audio → seed pulse',
+        options: BAND_OPTIONS,
+        default: 'beat',
+      },
       { kind: 'button', key: 'seedRandom', label: 'random seed' },
       { kind: 'button', key: 'seedCenter', label: 'center dot' },
       { kind: 'button', key: 'seedRing', label: 'ring' },
@@ -266,6 +291,7 @@ export class ReactionDiffusionDemo implements Demo {
   private quality: QualityLevel = 'medium';
   private res = 1024;
   private lastSteps = 0;
+  private lastPulseBand = 0;
 
   private pass!: FullscreenPass;
   private read!: WebGLRenderTarget;
@@ -502,6 +528,30 @@ export class ReactionDiffusionDemo implements Demo {
     }
 
     if (Boolean(this.ctx.params['spin'] ?? true)) this.spinGroup.rotation.y += dt * 0.22;
+
+    // audio: band → displacement amplitude (recomputed from the base each frame)
+    const a = this.ctx.audio;
+    const band = (sel: string): number => {
+      switch (sel) {
+        case 'bass': return a.bass;
+        case 'lowMid': return a.lowMid;
+        case 'mid': return a.mid;
+        case 'treble': return a.treble;
+        case 'level': return a.level;
+        case 'beat': return a.beat ? 1 : 0;
+        default: return 0;
+      }
+    };
+    this.displayMat.uniforms['uDisplace']!.value =
+      Number(this.ctx.params['displace'] ?? 0.16) *
+      (1 + 1.5 * band(String(this.ctx.params['mapDisplace'] ?? 'bass')));
+    // audio: rising edge of the pulse band injects B at the center
+    const pulseSel = String(this.ctx.params['mapPulse'] ?? 'beat');
+    const pv = band(pulseSel);
+    if (pulseSel !== 'off' && pv > 0.55 && this.lastPulseBand <= 0.55) {
+      this.brushQueue.push({ u: 0.5, v: 0.5 });
+    }
+    this.lastPulseBand = pv;
 
     // brush splats first so strokes appear in this frame's steps
     let budget = MAX_SPLATS_PER_FRAME;

@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig, type Plugin } from 'vite';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -53,8 +54,20 @@ export default defineConfig({
   base: './',
   plugins: [glslPlugin()],
   worker: { format: 'es' },
+  server: {
+    watch: {
+      // agent worktrees + their dists are not part of the dev session
+      ignored: ['**/.worktrees/**', '**/dist/**', '**/node_modules/**'],
+    },
+  },
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 1500,
+  },
+  test: {
+    exclude: ['node_modules/**', '.worktrees/**', 'dist/**'],
+    // the greedy-mesher coverage test grinds a 32³ chunk twice; parallel
+    // workers can push it past the 5s default on a loaded machine
+    testTimeout: 20000,
   },
 });
