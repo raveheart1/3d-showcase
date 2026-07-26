@@ -41,6 +41,8 @@ The only runtime dependencies are `three` and `@dimforge/rapier3d-compat`
    aperture sampling — **click anywhere to focus** at that ray's hit depth.
    Non-finite radiance is clamped to zero before accumulation.
 
+   ![Path tracer — converged Cornell box with color bleeding, penumbra, caustic](docs/screenshots/path-tracer.png)
+
 2. **GPGPU Particles** — up to 1,048,576 particles (1024² texture) simulated
    entirely on the GPU: `position.xyz+life` and `velocity.xyz+seed` in two
    RGBA32F ping-pong pairs with a single explicit swap per frame. Forces:
@@ -52,6 +54,8 @@ The only runtime dependencies are `three` and `@dimforge/rapier3d-compat`
    delay so transitions flow. Rendered as additive points with a procedural
    soft sprite and a 5-stop speed ramp. Audio: bass → attraction, treble →
    curl, beat → next shape, level → bloom (rewirable in the GUI).
+
+   ![GPGPU particles — 65k particles forming a Lorenz attractor](docs/screenshots/particles.png)
 
 3. **Procedural Planet** — a seeded Earth-like planet on a cube-sphere
    (tangent-adjusted mapping `x·√(1 − y²/2 − z²/3 + y²z²/3)`, then projected
@@ -68,6 +72,8 @@ The only runtime dependencies are `three` and `@dimforge/rapier3d-compat`
    terminator, forward-scattered glow. FBM cloud shell, coastline-biased
    night city lights, a moon, and a magnitude-distributed starfield.
 
+   ![Procedural planet — day side with atmosphere limb, biomes, clouds, ice caps](docs/screenshots/planet.png)
+
 4. **Voxel World** — infinite editable 32³-chunk voxel terrain: 2D FBM
    heightmap, 3D-noise caves (noise > 0.6), sea-level water, ore veins,
    hash-placed trees, ~14 block types with a procedural texture atlas.
@@ -79,6 +85,8 @@ The only runtime dependencies are `three` and `@dimforge/rapier3d-compat`
    toggle; Amanatides & Woo DDA picking (8 blocks) with hold-to-break,
    particles, hotbar placement; per-chunk-drift remeshing; edits persist to
    IndexedDB as sparse diffs keyed `seed:cx,cy,cz`.
+
+   ![Voxel world — greedy-meshed terrain with baked AO, trees, water](docs/screenshots/voxel.png)
 
 5. **Flight** — a low-poly aircraft over infinite LOD-ring terrain with a
    real-enough aerodynamic model: quaternion orientation only (Euler is
@@ -92,6 +100,8 @@ The only runtime dependencies are `three` and `@dimforge/rapier3d-compat`
    cinematic), artificial horizon + tapes + G meter + stall warning, wingtip
    contrails above 3G, a ring course with best times, crash + respawn.
 
+   ![Flight — low-poly aircraft over procedural terrain with lakes](docs/screenshots/flight.png)
+
 6. **Physics Playground** — Rapier3D (WASM, bundled) with six scenes:
    box-stack + projectile, revolute chain, 11-body ragdoll, slingshot with
    elastic band + predicted arc, a Voronoi pre-fractured wall (half-space
@@ -102,6 +112,8 @@ The only runtime dependencies are `three` and `@dimforge/rapier3d-compat`
    repeated is an InstancedMesh with per-instance color. Spring-based mouse
    dragging with release velocity everywhere, plus a collider-wireframe +
    contact debug view.
+
+   ![Physics — box stack mid-collapse after a projectile impact](docs/screenshots/physics.png)
 
 7. **Fluid** — Stam stable fluids on the GPU with an exact pass order:
    semi-Lagrangian advection → pointer/dye splats (aspect-corrected) →
@@ -115,6 +127,8 @@ The only runtime dependencies are `three` and `@dimforge/rapier3d-compat`
    buoyancy + temperature included. Audio: band → emitter rate, beat →
    burst splat.
 
+   ![Fluid — hand-stirred dye swirls through the inferno palette](docs/screenshots/fluid.png)
+
 8. **Metaballs** — marching cubes over `f(p) = Σ rᵢ²/|p − cᵢ|²` (3–24
    balls, isolevel exposed, negative balls carve), polygonized in a worker
    with double-buffered transferable geometry. The 256-case tables are
@@ -127,6 +141,8 @@ The only runtime dependencies are `three` and `@dimforge/rapier3d-compat`
    dispersion, procedural matcap. Balls follow Lissajous paths (+ a mouse
    ball + repel mode); audio: bass → radius, beat → a short-lived new ball.
 
+   ![Metaballs — fused blobs under thin-film iridescence](docs/screenshots/metaballs.png)
+
 9. **Reaction–Diffusion** — Gray–Scott on the GPU, mapped onto a seamless
    torus (default), plane, or sphere:
    `A' = A + (∇²A − A·B² + f(1−A))·dt`, `B' = B + (0.5·∇²B + A·B² − (k+f)B)·dt`
@@ -137,6 +153,8 @@ The only runtime dependencies are `three` and `@dimforge/rapier3d-compat`
    displacement, an emissive ramp, and roughness under key+rim lighting.
    Click/drag injects B; center-dot / ring / random / clear seeders. Audio:
    band → displacement, beat → center pulse.
+
+   ![Reaction–diffusion — coral labyrinth growing on a seamless torus](docs/screenshots/reaction-diffusion.png)
 
 10. **Night City** — a rain-slicked procedural city: recursive block/lot
     subdivision with road hierarchy, power-law tower heights with setbacks
@@ -150,6 +168,8 @@ The only runtime dependencies are `three` and `@dimforge/rapier3d-compat`
     occlusion-masked radial light shafts; sodium street lamps; a Catmull-Rom
     dolly that gazes at lit towers (free-fly toggle) and quality-gated
     bokeh DoF.
+
+    ![Night city — rain-slicked streets, lit facades, light trails](docs/screenshots/city.png)
 
 ## The math
 
@@ -281,7 +301,8 @@ src/
   demos/<id>/  one directory per demo (index.ts + shaders + workers)
 tests/      vitest: rng, noise, params, marching-cubes manifold,
             voxel mesher, flight model, physics sim + voronoi, city layout
-scripts/    leak-test, per-demo e2e suites, bench, dod-verify
+scripts/    leak-test, per-demo e2e suites, bench, dod-verify, hero-shots
+docs/screenshots/  per-demo captures referenced above (+ extras/ from development)
 ```
 
 ## How to add a demo
