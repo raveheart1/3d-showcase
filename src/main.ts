@@ -31,6 +31,14 @@ interface DebugHandle {
   heapUsed(): number | null;
   sampleCanvas(): { mean: number; max: number };
   fps(): number;
+  audioBands(): {
+    bass: number;
+    lowMid: number;
+    mid: number;
+    treble: number;
+    level: number;
+    beat: boolean;
+  };
 }
 
 declare global {
@@ -524,6 +532,14 @@ async function boot(): Promise<void> {
       return { mean: sum / (data.length / 4), max };
     },
     fps: () => fpsSmooth,
+    audioBands: () => ({
+      bass: audio.bass,
+      lowMid: audio.lowMid,
+      mid: audio.mid,
+      treble: audio.treble,
+      level: audio.level,
+      beat: audio.beat,
+    }),
   };
 
   // --- go
