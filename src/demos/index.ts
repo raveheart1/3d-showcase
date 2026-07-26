@@ -5,14 +5,18 @@
 import type { Demo } from '../core/contract';
 import { pathTracerDemo } from './path-tracer';
 import { particlesDemo } from './particles';
+import { planetDemo } from './planet';
 import { fluidDemo } from './fluid';
+import { metaballsDemo } from './metaballs';
 import { reactionDiffusionDemo } from './reaction-diffusion';
 import { cubeDemo } from './cube';
 
 export const registry: readonly Demo[] = [
   pathTracerDemo,
   particlesDemo,
+  planetDemo,
   fluidDemo,
+  metaballsDemo,
   reactionDiffusionDemo,
   cubeDemo,
 ];

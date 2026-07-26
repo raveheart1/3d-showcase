@@ -519,6 +519,12 @@ export class ParticlesDemo implements Demo {
 
     this.sim.setSize(size);
     this.targets.setSize(size);
+    // Rebind the morph-target uniforms immediately: the velocity pass samples
+    // uTargetA/uTargetB every frame, and until the async cook below finishes
+    // they would point at the just-disposed slot textures — three would
+    // resurrect the dead GL textures on next bind and leak them (+1 texture
+    // per quality switch, caught by the leak test).
+    this.sim.setTargets(this.targets.frontTex, this.targets.frontTex);
 
     const old = this.points.geometry;
     this.ctx.tracker.release(old);
