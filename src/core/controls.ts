@@ -105,4 +105,16 @@ export class OrbitCamera {
     );
     this.camera.lookAt(this.target);
   }
+
+  /** teleport the orbit (current + goal) — scene switches call this */
+  snapTo(target: Vector3, radius: number, theta: number, phi: number): void {
+    this.target.copy(target);
+    this.radius = radius;
+    this.theta = theta;
+    this.phi = phi;
+    this.goalRadius = radius;
+    this.goalTheta = theta;
+    this.goalPhi = phi;
+    this.update(0);
+  }
 }
