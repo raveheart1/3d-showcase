@@ -57,6 +57,13 @@ export interface ButtonParam extends ParamBase {
   kind: 'button';
 }
 
+/** free-text string (URL-encoded in the hash, clamped to maxLength) */
+export interface TextParam extends ParamBase {
+  kind: 'text';
+  default: string;
+  maxLength?: number;
+}
+
 export interface Vec3Param extends ParamBase {
   kind: 'vec3';
   default: Vec3;
@@ -71,6 +78,7 @@ export type ParamDef =
   | SelectParam
   | ColorParam
   | ButtonParam
+  | TextParam
   | Vec3Param;
 
 export type ParamValues = Record<string, ParamValue>;

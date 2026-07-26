@@ -1,7 +1,8 @@
 /**
  * Typed (de)serialization of demo param state to/from the URL hash query.
  * Compact: values equal to the schema default are omitted, booleans are 0/1,
- * colors are hex without '#', vec3 is 'a,b,c'. Round-trip is lossless.
+ * colors are hex without '#', vec3 is 'a,b,c', text is URL-encoded.
+ * Round-trip is lossless.
  */
 import type { ParamDef, ParamSchema, ParamValue, ParamValues, Vec3 } from './contract';
 
@@ -48,6 +49,9 @@ export function serializeParams(values: Readonly<ParamValues>, schema: ParamSche
       case 'select':
         s = encodeURIComponent(v as string);
         break;
+      case 'text':
+        s = encodeURIComponent(v as string);
+        break;
       case 'color':
         s = (v as string).replace(/^#/, '');
         break;
@@ -82,6 +86,11 @@ export function parseParams(query: string, schema: ParamSchema): ParamValues {
       case 'select': {
         const v = decodeURIComponent(raw);
         if (def.options.some((o) => o.value === v)) values[key] = v;
+        break;
+      }
+      case 'text': {
+        const v = decodeURIComponent(raw);
+        values[key] = v.slice(0, def.maxLength ?? 64);
         break;
       }
       case 'color': {

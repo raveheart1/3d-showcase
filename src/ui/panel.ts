@@ -169,6 +169,8 @@ export class ControlPanel {
         return this.buildToggle(def);
       case 'select':
         return this.buildSelect(def);
+      case 'text':
+        return this.buildText(def);
       case 'color':
         return this.buildColor(def);
       case 'button':
@@ -270,6 +272,26 @@ export class ControlPanel {
     this.refreshers.push(sync);
     select.addEventListener('change', () => this.cb.onParam(def.key, select.value));
     row.append(label, select);
+    sync();
+    return row;
+  }
+
+  private buildText(def: Extract<ParamDef, { kind: 'text' }>): HTMLElement {
+    const row = el('div', 'widget');
+    const label = el('label', '', def.label);
+    label.style.cursor = 'default';
+    const input = el('input', 'textin') as HTMLInputElement;
+    input.type = 'text';
+    input.maxLength = def.maxLength ?? 64;
+    input.spellcheck = false;
+    input.autocomplete = 'off';
+    const sync = () => {
+      input.value = String(this.getValues()[def.key] ?? def.default);
+    };
+    this.refreshers.push(sync);
+    // commit on Enter/blur ('change'), not per keystroke — regens are expensive
+    input.addEventListener('change', () => this.cb.onParam(def.key, input.value));
+    row.append(label, input);
     sync();
     return row;
   }
